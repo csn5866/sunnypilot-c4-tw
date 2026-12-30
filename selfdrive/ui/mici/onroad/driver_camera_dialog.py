@@ -1,3 +1,5 @@
+from openpilot.system.ui.lib.multilang import multilang as _lang_tw
+_TW = _lang_tw.language == "zh-CHT"
 import pyray as rl
 from cereal import car, log, messaging
 from msgq.visionipc import VisionStreamType
@@ -75,7 +77,7 @@ class BaseDriverCameraDialog(Widget):
     self._camera_view._render(rect)
 
     if not self._camera_view.frame:
-      gui_label(rect, tr("camera starting"), font_size=54, font_weight=FontWeight.BOLD,
+      gui_label(rect, ('鏡頭啟動中' if _TW else tr("camera starting")), font_size=54, font_weight=FontWeight.BOLD,
                 alignment=rl.GuiTextAlignment.TEXT_ALIGN_CENTER)
       rl.end_scissor_mode()
       self._publish_alert_sound(None)
@@ -122,11 +124,11 @@ class BaseDriverCameraDialog(Widget):
     is_vision = dm_state.activePolicy == log.DriverMonitoringState.MonitoringPolicy.vision
     awareness_pct = dm_state.visionPolicyState.awarenessPercent if is_vision else dm_state.wheeltouchPolicyState.awarenessPercent
     gui_label(rl.Rectangle(rect.x + 2, rect.y + 2, rect.width, rect.height),
-              f"Awareness: {awareness_pct:.0f}%", font_size=44, font_weight=FontWeight.MEDIUM,
+              (f"專注度 {awareness_pct:.0f}%" if _TW else f"Awareness: {awareness_pct:.0f}%"), font_size=44, font_weight=FontWeight.MEDIUM,
               alignment=rl.GuiTextAlignment.TEXT_ALIGN_RIGHT,
               alignment_vertical=rl.GuiTextAlignmentVertical.TEXT_ALIGN_TOP,
               color=rl.Color(0, 0, 0, 180))
-    gui_label(rect, f"Awareness: {awareness_pct:.0f}%", font_size=44, font_weight=FontWeight.MEDIUM,
+    gui_label(rect, (f"專注度 {awareness_pct:.0f}%" if _TW else f"Awareness: {awareness_pct:.0f}%"), font_size=44, font_weight=FontWeight.MEDIUM,
               alignment=rl.GuiTextAlignment.TEXT_ALIGN_RIGHT,
               alignment_vertical=rl.GuiTextAlignmentVertical.TEXT_ALIGN_TOP,
               color=rl.Color(255, 255, 255, int(255 * 0.9)))
@@ -138,6 +140,8 @@ class BaseDriverCameraDialog(Widget):
     alert_level_str = f"{'Pay Attention' if is_vision else 'Touch Wheel'} - level {dm_state.alertLevel}"
     alignment = rl.GuiTextAlignment.TEXT_ALIGN_RIGHT if self.driver_state_renderer.is_rhd else rl.GuiTextAlignment.TEXT_ALIGN_LEFT
 
+    if _TW:
+      alert_level_str = ("請專心駕駛" if is_vision else "請握方向盤") + " 等級" + {"one":"一","two":"二","three":"三"}.get(str(dm_state.alertLevel), str(dm_state.alertLevel))
     shadow_rect = rl.Rectangle(rect.x + 2, rect.y + 2, rect.width, rect.height)
     gui_label(shadow_rect, alert_level_str, font_size=40, font_weight=FontWeight.BOLD,
               alignment=alignment,

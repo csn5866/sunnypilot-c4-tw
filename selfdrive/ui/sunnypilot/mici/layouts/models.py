@@ -14,6 +14,8 @@ from openpilot.selfdrive.ui.sunnypilot.layouts.settings.models import ModelsLayo
 from openpilot.selfdrive.ui.ui_state import ui_state, device
 from openpilot.system.ui.lib.application import FontWeight, gui_app
 from openpilot.system.ui.lib.multilang import tr
+from openpilot.system.ui.lib.multilang import multilang as _tw_lang
+_TW = _tw_lang.language == "zh-CHT"
 from openpilot.system.ui.widgets import Widget
 from openpilot.system.ui.widgets.label import UnifiedLabel
 from openpilot.system.ui.widgets.scroller import NavScroller
@@ -27,11 +29,11 @@ class CurrentModelInfo(Widget):
     header_color = rl.Color(255, 255, 255, int(255 * 0.9))
     subheader_color = rl.Color(255, 255, 255, int(255 * 0.9 * 0.65))
     max_width = int(self._rect.width - 20)
-    self.current_model_header = UnifiedLabel(tr("active model"), 48, max_width=max_width, text_color=header_color, font_weight=FontWeight.DISPLAY)
-    default_text = f"{DEFAULT_MODEL} (Default)".lower()
+    self.current_model_header = UnifiedLabel(('目前使用模型' if _TW else tr("active model")), (40 if _TW else 48), max_width=max_width, text_color=header_color, font_weight=FontWeight.DISPLAY)
+    default_text = (f"{DEFAULT_MODEL.lower()}（預設）" if _TW else f"{DEFAULT_MODEL} (Default)".lower())
     self.current_model_text = UnifiedLabel(default_text, 32, max_width=max_width, text_color=subheader_color, font_weight=FontWeight.ROMAN, scroll=True)
 
-    self.info_header = UnifiedLabel("cache size", 48, max_width=max_width, text_color=header_color, font_weight=FontWeight.DISPLAY)
+    self.info_header = UnifiedLabel(('快取大小' if _TW else "cache size"), (40 if _TW else 48), max_width=max_width, text_color=header_color, font_weight=FontWeight.DISPLAY)
     self.info_text = UnifiedLabel("0 mb", 32, max_width=max_width, text_color=subheader_color, font_weight=FontWeight.ROMAN)
 
   def _render(self, _):
@@ -100,7 +102,7 @@ class ModelsLayoutMici(NavScroller):
 
     folders = self._get_grouped_bundles(favorites)
     folder_buttons = []
-    default_btn = BigButton(f"{DEFAULT_MODEL} (Default)".lower())
+    default_btn = BigButton((f"{DEFAULT_MODEL.lower()}（預設）" if _TW else f"{DEFAULT_MODEL} (Default)".lower()))
     default_btn.set_click_callback(self._select_default)
     folder_buttons.append(default_btn)
 
@@ -169,15 +171,15 @@ class ModelsLayoutMici(NavScroller):
       device.set_override_interactive_timeout(None)
     self._was_downloading = is_downloading
 
-    self.current_model_info.current_model_header.set_text(tr("active model"))
-    model_text = manager.activeBundle.displayName.lower() if manager.activeBundle.ref else f"{DEFAULT_MODEL} (Default)".lower()
-    self.current_model_info.current_model_text.set_text(model_text)
-    self.current_model_info.info_header.set_text(tr("cache size"))
+    self.current_model_info.current_model_header.set_text(('目前使用模型' if _TW else tr("active model")))
+    model_text = manager.activeBundle.displayName.lower() if manager.activeBundle.ref else (f"{DEFAULT_MODEL.lower()}（預設）" if _TW else f"{DEFAULT_MODEL} (Default)".lower())
+    self.current_model_info.current_model_text.set_text(model_text.removesuffix(" (default)") + "（預設）" if _TW and model_text.endswith(" (default)") else model_text)
+    self.current_model_info.info_header.set_text(('快取大小' if _TW else tr(('快取大小' if _TW else "cache size"))))
     self.current_model_info.info_text.set_text(f"{ModelsLayout.calculate_cache_size():.2f} MB")
 
     if manager.selectedBundle and manager.selectedBundle.status == custom.ModelManagerSP.DownloadStatus.failed:
-      self.current_model_info.info_header.set_text(tr("error") + self._download_progress)
-      self.current_model_info.info_text.set_text(tr("download failed"))
+      self.current_model_info.info_header.set_text(('錯誤' if _TW else tr("error")) + self._download_progress)
+      self.current_model_info.info_text.set_text(('下載失敗' if _TW else tr("download failed")))
 
     elif manager.selectedBundle and manager.selectedBundle.status == custom.ModelManagerSP.DownloadStatus.downloading:
       self.cancel_download_btn.set_visible(True)
@@ -193,10 +195,10 @@ class ModelsLayoutMici(NavScroller):
                           custom.ModelManagerSP.DownloadStatus.cached):
           progress += 100.0
 
-      self.current_model_info.current_model_header.set_text(tr("downloading"))
+      self.current_model_info.current_model_header.set_text(('下載中' if _TW else tr("downloading")))
       self.current_model_info.current_model_header._shimmer = True
       self.current_model_info.current_model_text.set_text(f"{manager.selectedBundle.internalName.lower()}")
-      self.current_model_info.info_header.set_text(tr("progress") + self._download_progress)
+      self.current_model_info.info_header.set_text(('進度' if _TW else tr("progress")) + self._download_progress)
       self.current_model_info.info_header._shimmer = True
       self.current_model_info.info_text.set_text(f"{progress/count:.2f}%")
 

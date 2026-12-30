@@ -101,6 +101,194 @@ class BigCircleToggle(BigCircleButton):
                        0, 1.0, rl.WHITE)
 
 
+
+from openpilot.system.ui.lib.multilang import multilang as _menu_lang
+
+_MENU_TW = {'Firehose Mode': '大量資料上傳模式',
+ 'INACTIVE: connect to an unmetered network': '未啟用：請連接不限流量網路',
+ 'Loading...': '載入中…',
+ 'Not set': '未設定',
+ 'SSH keys': 'SSH 金鑰',
+ 'Wi-Fi': 'Wi-Fi',
+ 'active model': '使用中的模型',
+ 'aggressive': '積極',
+ 'alpha longitudinal': '測試版\n縱向控制',
+ 'always-on driver monitor': '持續監控駕駛',
+ 'apn settings': '存取點設定',
+ 'backing up': '備份中',
+ 'backup': '備份',
+ 'backup settings': '備份設定',
+ 'cache size': '快取大小',
+ 'cancel download': '取消下載',
+ 'cellular metered': '行動數據計量',
+ 'checking...': '檢查中…',
+ 'connect': '連線',
+ 'connected': '已連線',
+ 'connecting...': '連線中…',
+ 'default': '預設',
+ 'developer': '開發人員',
+ 'device': '裝置',
+ 'device ID': '裝置識別碼',
+ 'device id': '裝置識別碼',
+ 'download failed': '下載失敗',
+ 'download update': '下載更新',
+ 'downloading': '下載中',
+ 'driver\ncamera preview': '駕駛鏡頭預覽',
+ 'driving personality': '駕駛風格',
+ 'edit': '編輯',
+ 'enable alpha\nlongitudinal': '啟用測試版\n縱向控制',
+ 'enable roaming': '啟用漫遊',
+ 'enable sunnylink': '啟用雲端連線',
+ 'enable sunnypilot': '啟用駕駛輔助',
+ 'enable tethering': '開啟熱點',
+ 'enabling alpha longitudinal': '啟用測試版縱向控制',
+ 'error': '錯誤',
+ 'experimental mode': '實驗模式',
+ 'failed': '失敗',
+ 'failed to update': '更新失敗',
+ 'favorites': '收藏優先',
+ 'firehose': '大量資料上傳模式',
+ 'forgetting...': '移除中…',
+ 'idle': '待命',
+ 'joystick debug mode': '搖桿除錯模式',
+ 'lane departure warnings': '車道偏離警示',
+ 'lateral maneuver mode': '橫向操控測試',
+ 'latest': '最新',
+ 'longitudinal maneuver mode': '縱向操控測試',
+ 'master models': '開發版模型',
+ 'metered': '計量',
+ 'models': '駕駛模型',
+ 'network': '網路',
+ 'network usage': '網路用量',
+ 'no internet': '沒有網路連線',
+ 'not connected': '未連線',
+ 'not in range': '不在範圍內',
+ 'obtaining IP...': '正在取得 IP…',
+ 'pair': '配對',
+ 'paired': '已配對',
+ 'power off': '關機',
+ 'progress': '進度',
+ 'reboot': '重新啟動',
+ 'record & upload driver camera': '錄製並上傳\n駕駛鏡頭影像',
+ 'record & upload mic audio': '錄製並上傳\n麥克風音訊',
+ 'regulatory info': '法規資訊',
+ 'relaxed': '舒適',
+ 'release models': '正式版模型',
+ 'reset': '重設',
+ 'reset calibration': '重設校正',
+ 'restore': '還原',
+ 'restore settings': '還原設定',
+ 'restoring': '還原中',
+ 'review\ntraining guide': '複習教學指南',
+ 'searching for networks': '搜尋網路中',
+ 'select model': '選擇模型',
+ 'serial': '序號',
+ 'settings backed up': '設定已備份',
+ 'sponsor': '贊助',
+ 'sponsor tier': '贊助等級',
+ 'standard': '標準',
+ 'starting': '啟動中',
+ 'starting...': '啟動中…',
+ 'subscribed': '已訂閱',
+ 'sunnylink': '雲端連線',
+ 'sunnylink uploader': '雲端上傳',
+ 'terms &\nconditions': '使用條款',
+ 'tethering': '熱點分享中',
+ 'tethering password': '熱點密碼',
+ 'thanks': '謝謝',
+ 'toggles': '功能開關',
+ 'try again later.': '請稍後再試。',
+ 'ui debug mode': '介面除錯模式',
+ 'unable to restore': '無法還原',
+ 'uninstall': '解除安裝',
+ 'uninstall sunnypilot': '解除安裝\nsunnypilot',
+ 'unmetered': '不限流量',
+ 'unsupported': '不支援',
+ 'up to date': '已是最新版本',
+ 'update now': '立即更新',
+ 'update sunnypilot': '更新駕駛輔助',
+ 'updater failed\nto respond': '更新程式無回應',
+ 'upgrade to prime': '升級 Prime',
+ 'use metric units': '使用公制',
+ 'wi-fi': 'Wi-Fi',
+ 'wrong password': '密碼錯誤'}
+
+
+from openpilot.system.ui.lib.text_measure import measure_text_cached as _menu_measure
+
+
+_MENU_TW.update({'1. sunnypilot is a driver assistance system.': '1. sunnypilot 是駕駛輔助系統。',
+ '2. You must pay attention at all times.': '2. 駕駛時請隨時保持專注。',
+ '3. You must be ready to take over at any time.': '3. 請隨時準備接手駕駛。',
+ '4. You are fully responsible for driving the car.': '4. 您須對駕駛行為負全責。',
+ 'If it does not have a clear view of the driver, unplug and remount before continuing.': '若鏡頭看不清駕駛人，\n'
+                                                                                          '請先拔除電源並重新安裝。',
+ "Next, we'll check if comma four can detect the driver properly.": '接下來將檢查 '
+                                                                    'comma '
+                                                                    'four\n'
+                                                                    '能否正確偵測駕駛人。',
+ 'Remount if your face is blocked, or driver monitoring has difficulty tracking your face.': '若臉部被遮擋或難以追蹤，\n'
+                                                                                             '請重新安裝裝置。',
+ 'Sharing your data with comma helps improve openpilot and sunnypilot for everyone.': '分享資料給 '
+                                                                                      'comma '
+                                                                                      '有助於\n'
+                                                                                      '改善 '
+                                                                                      'openpilot '
+                                                                                      '和 '
+                                                                                      'sunnypilot。',
+ 'You must accept the Terms of Service to use sunnypilot.': '須接受服務條款\n'
+                                                            '才能使用 sunnypilot。',
+ 'back': '返回',
+ 'do you want to share video data for training?': '願意分享影像供訓練嗎？',
+ 'driver camera data': '駕駛鏡頭影像',
+ 'driver monitoring\ncheck': '駕駛監控檢查',
+ 'looking for driver': '正在偵測駕駛人',
+ 'make sure comma\nfour can see your face': '請確保鏡頭看得見您的臉',
+ 'next': '下一步',
+ 'or go to https://sunnypilot.ai/terms': '或前往 sunnypilot.ai/terms',
+ 'scroll to continue': '向左滑動繼續',
+ 'sunnylink enables secured remote access to your comma device from anywhere.': '透過 '
+                                                                                'sunnylink，您可隨時隨地\n'
+                                                                                '安全地遠端存取裝置。',
+ 'sunnypilot uses the cabin camera to check if the driver is distracted.': 'sunnypilot '
+                                                                           '透過車內鏡頭\n'
+                                                                           '檢查駕駛人是否分心。',
+ 'swipe for QR code': '滑動查看 QR 碼',
+ 'terms of\nservice': '服務條款',
+ 'what is sunnypilot?': '認識 sunnypilot'})
+
+_MENU_TW.update({'Disengage to reset': '請先解除駕駛輔助\n再重設校正', 'Disengage to uninstall': '請先解除駕駛輔助\n再解除安裝', 'Disengage to reboot': '請先解除駕駛輔助\n再重啟', 'Disengage to power off': '請先解除駕駛輔助\n再關機', 'please connect to WiFi & try again': '請連上 Wi-Fi 後再試', 'please reboot & try again': '請重新啟動後再試', 'sunnylink dongle id not found': '找不到雲端裝置識別碼', 'Please connect to Wi-Fi to fetch your key.': '請連上 Wi-Fi 以取得金鑰。', 'Request timed out': '請求逾時', 'WARNING: alpha longitudinal control may disable Automatic Emergency Braking (AEB)': '警告! 測試版縱向控制可能\n停用自動緊急煞車（AEB）', "On this car, openpilot defaults to the stock system's built-in ACC.": '這台車的 openpilot 預設使用\n原廠自適應巡航（ACC）。', 'Enabling this will switch to openpilot longitudinal control.': '啟用後將改由 openpilot\n控制加速與減速。', 'Using Experimental mode is recommended with openpilot longitudinal control alpha.': '使用測試版縱向控制時，\n建議搭配實驗模式。', 'Changing this setting will restart openpilot if the car is powered on.': '車輛通電時，變更這項設定\n會重新啟動 openpilot。', 'checking': '檢查中', 'finalizing': '正在完成更新', 'fetching': '正在取得更新', 'waiting': '等待中', 'downloading...': '下載中…', 'checking for updates': '檢查更新', 'updating': '更新中', 'restore': '還原設定', 'backup': '備份設定', 'reboot': '重啟'})
+
+class _MenuLabel(UnifiedLabel):
+  _menu_limit = 34
+  _menu_room = 0
+  _menu_height = 100
+
+  def _update_text_cache(self, available_width):
+    text = self.text
+    if _menu_lang.language == 'zh-CHT' and any('一' <= ch <= '鿿' for ch in text):
+      room = max(1, min(available_width, self._menu_room or available_width) - 6)
+      lines = text.split('\n')
+      key = (text, room, self._menu_height, self._menu_limit, self._font_weight)
+      if getattr(self, '_fit_key', None) != key:
+        self._fit_key = key
+        for size in range(self._menu_limit, 17, -1):
+          sizes = [_menu_measure(self._font, s, size, 0) for s in lines if s]
+          if all(m.x <= room for m in sizes) and sum(m.y * 1.10 for m in sizes) <= self._menu_height:
+            break
+        self._fit_size = size
+      self.set_font_size(self._fit_size)
+      self.set_line_height(1.22)
+    super()._update_text_cache(available_width)
+
+  @property
+  def text(self):
+    original = super().text
+    if _menu_lang.language == 'zh-CHT':
+      return _MENU_TW.get(original, original)
+    return original
+
+
 class BigButton(Widget):
   LABEL_HORIZONTAL_PADDING = 40
   LABEL_VERTICAL_PADDING = 23  # visually matches 30 in figma
@@ -122,10 +310,11 @@ class BigButton(Widget):
 
     self._rotate_icon_t: float | None = None
 
-    self._label = UnifiedLabel(text, font_size=self._get_label_font_size(), font_weight=FontWeight.BOLD,
+    label_cls = UnifiedLabel if type(self).__name__ in ("WifiButton", "WifiNetworkButton") else _MenuLabel
+    self._label = label_cls(text, font_size=self._get_label_font_size(), font_weight=FontWeight.BOLD,
                                text_color=LABEL_COLOR, alignment_vertical=rl.GuiTextAlignmentVertical.TEXT_ALIGN_BOTTOM, scroll=scroll,
                                line_height=0.9)
-    self._sub_label = UnifiedLabel(value, font_size=COMPLICATION_SIZE, font_weight=FontWeight.ROMAN,
+    self._sub_label = _MenuLabel(value, font_size=COMPLICATION_SIZE, font_weight=FontWeight.ROMAN,
                                    text_color=COMPLICATION_GREY, alignment_vertical=rl.GuiTextAlignmentVertical.TEXT_ALIGN_BOTTOM)
     self._update_label_layout()
 
@@ -228,10 +417,22 @@ class BigButton(Widget):
     self._label.set_color(label_color)
     label_rect = rl.Rectangle(label_x, btn_y + self.LABEL_VERTICAL_PADDING, self._width_hint(),
                               self._rect.height - self.LABEL_VERTICAL_PADDING * 2)
+    if isinstance(self._label, _MenuLabel) and _menu_lang.language == 'zh-CHT':
+      reserve = max(0, self._txt_icon.width - 2) if self._txt_icon else 0
+      if hasattr(self, '_txt_enabled_toggle'):
+        reserve = max(reserve, self._txt_enabled_toggle.width - 28)
+      self._label._menu_room = max(1, int(min(label_rect.width, self._rect.width - 2 * self.LABEL_HORIZONTAL_PADDING - reserve)))
+      self._label._menu_limit = 40 if type(self).__name__ == "SettingsBigButton" else 34
+      self._label._menu_height = 78 if self.value else 120
+      self._sub_label._menu_limit = 26
+      self._sub_label._menu_room = self._label._menu_room
+      self._sub_label._menu_height = 120 if not self.text else 48
     self._label.render(label_rect)
 
     if self.value:
       label_y = btn_y + self.LABEL_VERTICAL_PADDING + self._label.get_content_height(self._width_hint())
+      if isinstance(self._label, _MenuLabel) and _menu_lang.language == 'zh-CHT':
+        label_y += 6
       sub_label_height = btn_y + self._rect.height - self.LABEL_VERTICAL_PADDING - label_y
       sub_label_rect = rl.Rectangle(label_x, label_y, self._width_hint(), sub_label_height)
       self._sub_label.render(sub_label_rect)

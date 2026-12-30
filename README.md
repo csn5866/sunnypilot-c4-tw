@@ -1,3 +1,7 @@
+> **comma 4 繁體中文測試分支**　[版本與修改說明](C4-TW.md)
+>
+> 此分支尚未完成實機換裝與復原驗證。以下為上游文件，文中的安裝連結指向上游版本。
+
 ![](https://user-images.githubusercontent.com/47793918/233812617-beab2e71-57b9-479e-8bff-c3931347ca40.png)
 
 ## 🌞 What is sunnypilot?

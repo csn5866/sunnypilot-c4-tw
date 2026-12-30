@@ -695,6 +695,8 @@ class GuiApplication(GuiApplicationExt):
     for font_weight_file in FontWeight:
       with as_file(FONT_DIR) as fspath:
         fnt_path = fspath / font_weight_file
+        if font_weight_file == FontWeight.UNIFONT and multilang.language == "zh-CHT":
+          fnt_path = fspath / "unifont_tw.fnt"
         font = rl.load_font(fnt_path.as_posix())
         if font_weight_file != FontWeight.UNIFONT:
           rl.gen_texture_mipmaps(font.texture)

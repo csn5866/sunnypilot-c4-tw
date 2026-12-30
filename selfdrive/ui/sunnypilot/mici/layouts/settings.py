@@ -4,6 +4,8 @@ Copyright (c) 2021-, Haibin Wen, sunnypilot, and a number of other contributors.
 This file is part of sunnypilot and is licensed under the MIT License.
 See the LICENSE.md file in the root directory for more details.
 """
+from openpilot.system.ui.lib.multilang import multilang as _lang_tw
+_TW = _lang_tw.language == "zh-CHT"
 from openpilot.selfdrive.ui.mici.layouts.settings import settings as OP
 from openpilot.selfdrive.ui.mici.layouts.settings.settings import SettingsBigButton
 from openpilot.selfdrive.ui.mici.layouts.settings.device import DeviceLayoutMici
@@ -17,6 +19,19 @@ from openpilot.system.ui.lib.multilang import tr
 
 ICON_SIZE = 70
 BIG_ICON_SIZE = 110
+
+
+class _OffroadButton(BigCircleButton):
+  def _draw_content(self, btn_y: float):
+    if not _TW:
+      return super()._draw_content(btn_y)
+    import pyray as rl
+    from openpilot.system.ui.widgets.label import gui_label
+    lines = ("啟用" if self._red else "停用", "待機模式")
+    for i, text in enumerate(lines):
+      gui_label(rl.Rectangle(self._rect.x, btn_y + 53 + 37 * i, self._rect.width, 37),
+                text, font_size=25, color=rl.WHITE if self.enabled else rl.Color(255, 255, 255, 90),
+                alignment=rl.GuiTextAlignment.TEXT_ALIGN_CENTER)
 
 
 class SettingsLayoutSP(OP.SettingsLayout):
@@ -41,16 +56,16 @@ class SettingsLayoutSP(OP.SettingsLayout):
     models_btn.set_click_callback(lambda: gui_app.push_widget(models_panel))
 
     # onroad: enable button sits at the front (left of toggles)
-    self._enable_offroad_btn_onroad = BigCircleButton(self.icon_offroad_enable, red=True)
+    self._enable_offroad_btn_onroad = _OffroadButton(self.icon_offroad_enable, red=True)
     self._enable_offroad_btn_onroad.set_click_callback(lambda: self._handle_always_offroad(True))
     self._enable_offroad_btn_onroad.set_visible(lambda: ui_state.started and not ui_state.always_offroad)
 
     # offroad: enable button sits at the end (right of developer)
-    self._enable_offroad_btn_offroad = BigCircleButton(self.icon_offroad_enable, red=True)
+    self._enable_offroad_btn_offroad = _OffroadButton(self.icon_offroad_enable, red=True)
     self._enable_offroad_btn_offroad.set_click_callback(lambda: self._handle_always_offroad(True))
     self._enable_offroad_btn_offroad.set_visible(lambda: not ui_state.started and not ui_state.always_offroad)
 
-    self._disable_offroad_btn = BigCircleButton(self.icon_offroad_disable, red=False)
+    self._disable_offroad_btn = _OffroadButton(self.icon_offroad_disable, red=False)
     self._disable_offroad_btn.set_click_callback(lambda: self._handle_always_offroad(False))
     self._disable_offroad_btn.set_visible(lambda: ui_state.always_offroad)
 
@@ -80,13 +95,13 @@ class SettingsLayoutSP(OP.SettingsLayout):
         ui_state.always_offroad = status
 
     if not enable:
-      dlg = BigConfirmationDialog(tr("slide to exit always offroad"), self.icon_offroad_slider, red=False,
+      dlg = BigConfirmationDialog(('滑動以停用\n待機模式' if _TW else tr("slide to exit always offroad")), self.icon_offroad_slider, red=False,
                                   confirm_callback=lambda: _set_offroad_status(False))
     else:
       if ui_state.engaged:
-        gui_app.push_widget(BigDialog(tr("disengage to enable always offroad"), "", ))
+        gui_app.push_widget(BigDialog(('請先解除駕駛輔助\n再啟用待機模式' if _TW else tr("disengage to enable always offroad")), "", ))
         return
 
-      dlg = BigConfirmationDialog(tr("slide to force offroad"), self.icon_offroad_slider, red=True,
+      dlg = BigConfirmationDialog(('滑動以啟用\n待機模式' if _TW else tr("slide to force offroad")), self.icon_offroad_slider, red=True,
                                   confirm_callback=lambda: _set_offroad_status(True))
     gui_app.push_widget(dlg)

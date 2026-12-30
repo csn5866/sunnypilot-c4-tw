@@ -1,3 +1,5 @@
+from openpilot.system.ui.lib.multilang import multilang as _lang_tw
+_TW = _lang_tw.language == "zh-CHT"
 import pyray as rl
 import qrcode
 import numpy as np
@@ -24,7 +26,7 @@ class PairingDialog(NavWidget):
     self._last_qr_generation = float("-inf")
 
     self._txt_pair = gui_app.texture("icons_mici/settings/device/pair.png", 33, 60)
-    self._pair_label = UnifiedLabel("pair with comma connect", font_size=48, font_weight=FontWeight.BOLD, line_height=0.8)
+    self._pair_label = UnifiedLabel(('掃碼配對\ncomma\nconnect' if _TW else "pair with comma connect"), font_size=35 if _TW else 48, font_weight=FontWeight.BOLD, line_height=1.08 if _TW else 0.8)
 
   def _get_pairing_url(self) -> str:
     try:
@@ -87,7 +89,7 @@ class PairingDialog(NavWidget):
     if not self._qr_texture:
       error_font = gui_app.font(FontWeight.BOLD)
       rl.draw_text_ex(
-        error_font, "QR Code Error", rl.Vector2(self._rect.x + 20, self._rect.y + self._rect.height // 2 - 15), 30, 0.0, rl.RED
+        error_font, ('QR 碼錯誤' if _TW else "QR Code Error"), rl.Vector2(self._rect.x + 20, self._rect.y + self._rect.height // 2 - 15), 30, 0.0, rl.RED
       )
       return
 

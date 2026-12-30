@@ -14,6 +14,8 @@ from openpilot.system.ui.lib.application import gui_app, FontWeight, FONT_SCALE
 from openpilot.system.ui.lib.wrap_text import wrap_text
 from openpilot.system.ui.lib.scroll_panel2 import GuiScrollPanel2
 from openpilot.system.ui.lib.multilang import tr, trn, tr_noop
+from openpilot.system.ui.lib.multilang import multilang as _tw_lang
+_TW = _tw_lang.language == "zh-CHT"
 from openpilot.system.ui.widgets import Widget
 from openpilot.system.ui.widgets.scroller import NavRawScrollPanel
 
@@ -34,6 +36,22 @@ FAQ_ITEMS = [
   (tr_noop("What's a good USB-C adapter?"), tr_noop("Any fast phone or laptop charger should be fine.")),
   (tr_noop("Does it matter which software I run?"), tr_noop("Yes, only upstream openpilot (and particular forks) are able to be used for training.")),
 ]
+
+
+if _TW:
+  TITLE = "大量資料上傳模式"
+  DESCRIPTION = ("sunnypilot 透過觀察人們如何開車來學習駕駛。\n\n"
+                 "開啟此模式可盡量上傳訓練資料，協助改善 openpilot 的駕駛模型。"
+                 "資料越多，就能訓練更大的模型，提升實驗模式的表現。")
+  INSTRUCTIONS_INTRO = ("為達最佳效果，建議每週將裝置帶回室內，接上合適的 USB-C 電源並連上 Wi-Fi。\n\n"
+                        "行駛時若連上行動熱點或使用不限流量的 SIM 卡，也能使用此模式。")
+  FAQ_HEADER = "常見問題"
+  FAQ_ITEMS = [
+    ("需要特別選擇路線或改變開車方式嗎？", "不需要，照平常的方式開車即可。"),
+    ("所有行車片段都會上傳嗎？", "不會，系統只會選取部分片段。"),
+    ("適合使用哪種 USB-C 電源？", "一般手機或筆記型電腦的快充充電器即可。"),
+    ("使用的軟體版本會影響訓練嗎？", "會，只有官方 openpilot 和特定衍生版本的資料可用於訓練。"),
+  ]
 
 
 class FirehoseLayoutBase(Widget):
@@ -92,7 +110,7 @@ class FirehoseLayoutBase(Widget):
     # Title
     title_text = tr(TITLE)
     title_font = gui_app.font(FontWeight.BOLD)
-    title_size = 64
+    title_size = 42 if _TW else 64
     rl.draw_text_ex(title_font, title_text, rl.Vector2(x, y), title_size, 0, rl.WHITE)
     y += int(title_size * FONT_SCALE) + 20
 
@@ -111,7 +129,7 @@ class FirehoseLayoutBase(Widget):
 
     # Contribution count (if available)
     if self._segment_count > 0:
-      contrib_text = trn("{} segment of your driving is in the training dataset so far.",
+      contrib_text = f"訓練資料目前收錄了您提供的 {self._segment_count} 個行車片段。" if _TW else trn("{} segment of your driving is in the training dataset so far.",
                          "{} segments of your driving is in the training dataset so far.", self._segment_count).format(self._segment_count)
       y = self._draw_wrapped_text(x, y, w, contrib_text, gui_app.font(FontWeight.BOLD), 42, rl.WHITE)
       y += 20
@@ -147,7 +165,7 @@ class FirehoseLayoutBase(Widget):
     y = 40
 
     # Title
-    title_size = 72
+    title_size = 42 if _TW else 72
     y += int(title_size * FONT_SCALE) + 20
 
     # Description
@@ -162,7 +180,7 @@ class FirehoseLayoutBase(Widget):
 
     # Contribution count
     if self._segment_count > 0:
-      contrib_text = trn("{} segment of your driving is in the training dataset so far.",
+      contrib_text = f"訓練資料目前收錄了您提供的 {self._segment_count} 個行車片段。" if _TW else trn("{} segment of your driving is in the training dataset so far.",
                          "{} segments of your driving is in the training dataset so far.", self._segment_count).format(self._segment_count)
       contrib_lines = wrap_text(gui_app.font(FontWeight.BOLD), contrib_text, 42, w)
       y += int(len(contrib_lines) * 42 * FONT_SCALE) + 20
@@ -194,9 +212,9 @@ class FirehoseLayoutBase(Widget):
     network_metered = ui_state.sm["deviceState"].networkMetered
 
     if not network_metered and network_type != 0:  # Not metered and connected
-      return tr("ACTIVE"), self.GREEN
+      return ('運作中' if _TW else tr("ACTIVE")), self.GREEN
     else:
-      return tr("INACTIVE: connect to an unmetered network"), self.RED
+      return ('未啟用，請連上不限流量的網路' if _TW else tr("INACTIVE: connect to an unmetered network")), self.RED
 
   def _fetch_firehose_stats(self):
     try:

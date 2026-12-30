@@ -15,6 +15,8 @@ from openpilot.selfdrive.ui.mici.onroad.driver_camera_dialog import DriverCamera
 from openpilot.selfdrive.ui.mici.layouts.onboarding import TrainingGuide, TermsPage
 from openpilot.system.ui.lib.application import gui_app, FontWeight, MousePos
 from openpilot.system.ui.lib.multilang import tr
+from openpilot.system.ui.lib.multilang import multilang as _tw_lang
+_TW = _tw_lang.language == "zh-CHT"
 from openpilot.system.ui.widgets import Widget
 from openpilot.selfdrive.ui.ui_state import device, ui_state
 from openpilot.system.ui.widgets.label import UnifiedLabel
@@ -80,8 +82,19 @@ def _engaged_confirmation_click(callback: Callable, action_text: str, icon: rl.T
 class EngagedConfirmationCircleButton(BigCircleButton):
   def __init__(self, title: str, icon: rl.Texture, callback: Callable[[], None], exit_on_confirm: bool = True,
                red: bool = False, icon_offset: tuple[int, int] = (0, 0)):
-    super().__init__(icon, red, icon_offset)
+    self._power_caption = {"reboot": "重啟", "power off": "關機"}.get(title) if _TW else None
+    super().__init__(icon, red, (0, -22) if self._power_caption else icon_offset)
     self.set_click_callback(lambda: _engaged_confirmation_click(callback, title, icon, exit_on_confirm=exit_on_confirm, red=red))
+
+
+  def _draw_content(self, btn_y: float):
+    super()._draw_content(btn_y)
+    if self._power_caption:
+      from openpilot.system.ui.widgets.label import gui_label
+      rect = rl.Rectangle(self._rect.x, btn_y + 108, self._rect.width, 42)
+      gui_label(rect, self._power_caption, font_size=29, font_weight=FontWeight.BOLD,
+                color=rl.WHITE if self.enabled else rl.Color(255, 255, 255, 90),
+                alignment=rl.GuiTextAlignment.TEXT_ALIGN_CENTER)
 
 
 class EngagedConfirmationButton(BigButton):
@@ -100,11 +113,11 @@ class DeviceInfoLayoutMici(Widget):
     params = Params()
     subheader_color = rl.Color(255, 255, 255, int(255 * 0.9 * 0.65))
     max_width = int(self._rect.width - 20)
-    self._dongle_id_label = UnifiedLabel("device ID", 48, max_width=max_width, font_weight=FontWeight.DISPLAY, wrap_text=False)
+    self._dongle_id_label = UnifiedLabel(('裝置識別碼' if _TW else "device ID"), (40 if _TW else 48), max_width=max_width, font_weight=FontWeight.DISPLAY, wrap_text=False)
     self._dongle_id_text_label = UnifiedLabel(params.get("DongleId") or 'N/A', 32, max_width=max_width, text_color=subheader_color,
                                               font_weight=FontWeight.ROMAN, wrap_text=False)
 
-    self._serial_number_label = UnifiedLabel("serial", 48, max_width=max_width, font_weight=FontWeight.DISPLAY, wrap_text=False)
+    self._serial_number_label = UnifiedLabel(('裝置序號' if _TW else "serial"), (40 if _TW else 48), max_width=max_width, font_weight=FontWeight.DISPLAY, wrap_text=False)
     self._serial_number_text_label = UnifiedLabel(params.get("HardwareSerial") or 'N/A', 32, max_width=max_width, text_color=subheader_color,
                                                   font_weight=FontWeight.ROMAN, wrap_text=False)
 
@@ -156,9 +169,9 @@ class PairBigButton(BigButton):
       return
     dlg: BigDialog | PairingDialog
     if not system_time_valid():
-      dlg = BigDialog("", tr("Please connect to Wi-Fi to complete initial pairing."))
+      dlg = BigDialog("", ('請連上 Wi-Fi 完成首次配對。' if _TW else tr("Please connect to Wi-Fi to complete initial pairing.")))
     elif UNREGISTERED_DONGLE_ID == (ui_state.params.get("DongleId") or UNREGISTERED_DONGLE_ID):
-      dlg = BigDialog("", tr("Device must be registered with the comma.ai backend to pair."))
+      dlg = BigDialog("", ('裝置須先向 comma.ai 註冊\n才能配對。' if _TW else tr("Device must be registered with the comma.ai backend to pair.")))
     else:
       dlg = PairingDialog()
     gui_app.push_widget(dlg)
@@ -188,7 +201,7 @@ class UpdateOpenpilotBigButton(BigButton):
     super()._handle_mouse_release(mouse_pos)
 
     if not system_time_valid():
-      dlg = BigDialog("", tr("Please connect to Wi-Fi to update."))
+      dlg = BigDialog("", ('請連上 Wi-Fi 再更新。' if _TW else tr("Please connect to Wi-Fi to update.")))
       gui_app.push_widget(dlg)
       return
 

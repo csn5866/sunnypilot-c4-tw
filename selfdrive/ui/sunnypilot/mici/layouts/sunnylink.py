@@ -17,6 +17,8 @@ from openpilot.selfdrive.ui.ui_state import ui_state
 from openpilot.sunnypilot.sunnylink.api import UNREGISTERED_SUNNYLINK_DONGLE_ID
 from openpilot.system.ui.lib.application import gui_app, MousePos, FontWeight
 from openpilot.system.ui.lib.multilang import tr
+from openpilot.system.ui.lib.multilang import multilang as _tw_lang
+_TW = _tw_lang.language == "zh-CHT"
 from openpilot.system.ui.widgets import Widget
 from openpilot.system.ui.widgets.label import UnifiedLabel
 from openpilot.system.ui.widgets.scroller import NavScroller
@@ -31,12 +33,12 @@ class SunnylinkInfo(Widget):
     header_color = rl.Color(255, 255, 255, int(255 * 0.9))
     subheader_color = rl.Color(255, 255, 255, int(255 * 0.9 * 0.65))
     max_width = int(self._rect.width - 20)
-    self.device_id_header = UnifiedLabel(tr("device id"), 48, max_width=max_width, text_color=header_color,
+    self.device_id_header = UnifiedLabel(('裝置識別碼' if _TW else tr("device id")), (40 if _TW else 48), max_width=max_width, text_color=header_color,
                                          font_weight=FontWeight.DISPLAY, shimmer=True)
     self.device_id_text = UnifiedLabel(UNREGISTERED_SUNNYLINK_DONGLE_ID, 32, max_width=max_width, text_color=subheader_color,
                                        font_weight=FontWeight.ROMAN, scroll=True)
 
-    self.sponsor_header = UnifiedLabel(tr("sponsor tier"), 48, max_width=max_width, text_color=header_color,
+    self.sponsor_header = UnifiedLabel(('贊助等級' if _TW else tr("sponsor tier")), (40 if _TW else 48), max_width=max_width, text_color=header_color,
                                        font_weight=FontWeight.DISPLAY, shimmer=True)
     self.sponsor_text = UnifiedLabel("N/A", 32, max_width=max_width, text_color=subheader_color, font_weight=FontWeight.ROMAN)
 
@@ -150,7 +152,7 @@ class SunnylinkLayoutMici(NavScroller):
     ui_state.params.put_bool("EnableSunnylinkUploader", state)
 
   def _handle_backup_restore_btn(self, restore: bool = False):
-    lbl = tr("slide to restore") if restore else tr("slide to backup")
+    lbl = ('滑動以\n還原設定' if _TW else tr("slide to restore")) if restore else ('滑動以\n備份設定' if _TW else tr("slide to backup"))
     icon = gui_app.texture("icons_mici/settings/device/update.png", 64, 64)
     dlg = BigConfirmationDialog(lbl, icon, confirm_callback=self._restore_handler if restore else self._backup_handler)
     gui_app.push_widget(dlg)

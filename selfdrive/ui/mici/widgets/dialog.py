@@ -1,3 +1,4 @@
+from openpilot.system.ui.lib.multilang import multilang as _lang_tw
 import abc
 import math
 import pyray as rl
@@ -44,11 +45,22 @@ class BigConfirmationDialog(BigDialogBase):
     self._confirm_callback = confirm_callback
     self._exit_on_confirm = exit_on_confirm
 
+    if _lang_tw.language == "zh-CHT":
+      title = {'slide to reset': '滑動以\n重設校正', 'slide to uninstall': '滑動以\n解除安裝', 'slide to reboot': '滑動以\n重啟', 'slide to power off': '滑動以\n關機', 'slide to restore': '滑動以\n還原設定', 'slide to backup': '滑動以\n備份設定', 'slide to restart': '滑動以\n重啟', 'slide to forget': '滑動以\n忘記網路', 'slide to exit always offroad': '滑動以停用\n待機模式', 'slide to force offroad': '滑動以啟用\n待機模式', 'enable alpha longitudinal': '啟用測試版\n縱向控制'}.get(" ".join(title.split()), title)
     self._slider: BigSlider | RedBigSlider
     if red:
       self._slider = self._child(RedBigSlider(title, icon, confirm_callback=self._on_confirm))
     else:
       self._slider = self._child(BigSlider(title, icon, confirm_callback=self._on_confirm))
+    if _lang_tw.language == "zh-CHT" and any("一" <= c <= "鿿" for c in title):
+      label = self._slider._label
+      room = int(self._slider.rect.width - self._slider._circle_bg_txt.width - 58)
+      for size in range(48, 21, -1):
+        sizes = [measure_text_cached(label._font, line, size, 0) for line in title.splitlines()]
+        if all(v.x <= room for v in sizes) and sum(v.y * 1.12 for v in sizes) <= 155:
+          break
+      label.set_font_size(size)
+      self._slider._label.set_line_height(1.12)
     self._slider.set_enabled(lambda: self.enabled and not self.is_dismissing)  # for nav stack + NavWidget
 
   def _on_confirm(self):
@@ -78,6 +90,8 @@ class BigInputDialog(BigDialogBase):
                confirm_callback: Callable[[str], None] | None = None,
                auto_return_to_letters: str = ""):
     super().__init__()
+    if _lang_tw.language == "zh-CHT":
+      hint = {"enter password...": "輸入密碼…", "enter APN...": "輸入存取點名稱…", "enter GitHub username...": "輸入 GitHub 帳號…"}.get(hint, hint)
     self._hint_label = UnifiedLabel(hint, font_size=35, text_color=rl.Color(255, 255, 255, int(255 * 0.35)),
                                     font_weight=FontWeight.MEDIUM)
     self._keyboard = MiciKeyboard(auto_return_to_letters=auto_return_to_letters)
@@ -233,6 +247,8 @@ class BigConfirmationCircleButton(BigCircleButton):
                red: bool = False, icon_offset: tuple[int, int] = (0, 0)):
     super().__init__(icon, red, icon_offset)
 
+    if _lang_tw.language == "zh-CHT":
+      title = {'accept\nterms': '接受條款', 'decline &\nuninstall': '拒絕並\n解除安裝', 'enable\nsunnylink': '啟用\n雲端連線', 'disable\nsunnylink': '停用\n雲端連線', 'allow data uploading': '允許上傳', "no, don't upload": '不上傳'}.get(title, title)
     def show_confirm_dialog():
       gui_app.push_widget(BigConfirmationDialog(title, icon, confirm_callback,
                                                 exit_on_confirm=exit_on_confirm, red=red))

@@ -1,6 +1,8 @@
 import math
 import numpy as np
 import qrcode
+from openpilot.system.ui.lib.multilang import multilang as _lang_tw
+_TW = _lang_tw.language == "zh-CHT"
 import pyray as rl
 from collections.abc import Callable
 from openpilot.common.filter_simple import FirstOrderFilter
@@ -34,7 +36,7 @@ class DriverCameraSetupDialog(BaseDriverCameraDialog):
     self._camera_view._render(rect)
 
     if not self._camera_view.frame:
-      gui_label(rect, tr("camera starting"), font_size=64, font_weight=FontWeight.BOLD,
+      gui_label(rect, ('鏡頭啟動中' if _TW else tr("camera starting")), font_size=64, font_weight=FontWeight.BOLD,
                 alignment=rl.GuiTextAlignment.TEXT_ALIGN_CENTER)
       rl.end_scissor_mode()
       return

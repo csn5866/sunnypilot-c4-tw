@@ -1,3 +1,5 @@
+from openpilot.system.ui.lib.multilang import multilang as _lang_tw
+_TW = _lang_tw.language == "zh-CHT"
 import pyray as rl
 import re
 import threading
@@ -13,6 +15,8 @@ from openpilot.system.ui.widgets.label import UnifiedLabel
 from openpilot.system.ui.widgets.scroller import Scroller
 from openpilot.system.ui.lib.application import gui_app, FontWeight
 from openpilot.system.ui.lib.multilang import tr
+
+_TW_ALERTS = {'Device temperature too high. System cooling down before starting. Current internal component temperature: %1': '裝置溫度過高。系統正在降溫，待冷卻後才能啟動。目前內部元件溫度為 %1', "Immediately connect to the internet to check for updates. If you do not connect to the internet, sunnypilot won't engage in %1": '請立即連上網路檢查更新。若未連線，%1 後將無法啟用 sunnypilot。', "Connect to internet to check for updates. sunnypilot won't automatically start until it connects to internet to check for updates.": '請連上網路檢查更新。完成連線檢查前，sunnypilot 無法自動啟動。', 'Unable to download updates\n%1': '無法下載更新。%1', "Taking camera snapshots. System won't start until finished.": '正在擷取鏡頭影像。完成前系統無法啟動。', "An update to your device's operating system is downloading in the background. You will be prompted to update when it's ready to install.": '正在背景下載作業系統更新。準備好安裝時會通知您。', 'Failed to register with comma.ai backend. It will not connect or upload to comma.ai servers, and receives no support from comma.ai. If this is a device purchased at comma.ai/shop, open a ticket at https://comma.ai/support.': '無法向 comma.ai 註冊。裝置將無法連線或上傳資料至 comma.ai，也無法取得官方支援。若購自 comma.ai/shop，請至 https://comma.ai/support 提交支援請求。', 'sunnypilot was unable to identify your car. Your car is either unsupported or its ECUs are not recognized. Please submit a pull request to add the firmware versions to the proper vehicle. Need help? Join discord.comma.ai.': 'sunnypilot 無法辨識車輛。可能尚未支援此車型，或無法辨識電子控制單元。請提交合併請求，為對應車型新增韌體版本。如需協助，請前往 discord.comma.ai。', "sunnypilot detected a change in the device's mounting position. Ensure the device is fully seated in the mount and the mount is firmly secured to the windshield.": '偵測到裝置安裝位置改變。請確認裝置已完全扣入支架，且支架牢固固定在擋風玻璃上。', 'OpenStreetMap database is out of date. New maps must be downloaded if you wish to continue using OpenStreetMap data for Enhanced Speed Control and road name display.\n\n%1': 'OpenStreetMap 圖資已過期。若要繼續使用圖資進行進階速度控制與顯示道路名稱，請下載新地圖。\n\n%1', 'Poor visibility detected for driver monitoring. Ensure the device has a clear view of the driver. This can be checked in the device settings. Extreme lighting conditions and/or unconventional mounting positions may also trigger this alert.': '駕駛監控視野不佳。請在裝置設定確認鏡頭能清楚拍到駕駛人。極端光線或不尋常的安裝位置也可能觸發此警示。', "Excessive %1 actuation detected on your last drive. Please contact support at https://comma.ai/support and share your device's Dongle ID for troubleshooting.": '上次行駛時偵測到過度的 %1 控制。請至 https://comma.ai/support 聯絡支援人員並提供裝置識別碼以排查問題。', '<b>Unsupported branch detected</b> - The current version of <b><u>%1</u></b> branch is no longer supported on the comma three. Please go to <b>[Device > Software]</b> and install a supported branch with <b><u>-tici</u></b> in the branch name for the comma three.': '偵測到不支援的分支。comma three 已不支援目前的 %1 分支版本。請在「裝置」的「軟體」頁安裝名稱含 -tici 的支援分支。'}
 
 REFRESH_INTERVAL = 5.0  # seconds
 
@@ -78,6 +82,9 @@ class AlertItem(Widget):
   def _split_text(self, text: str) -> tuple[str, str]:
     """Split text into title (first sentence) and body (remaining text)."""
     # Find the end of the first sentence (period, exclamation, or question mark followed by space or end)
+    if _TW and "。" in text:
+      heading, _, detail = text.partition("。")
+      return heading, detail.strip()
     match = re.search(r'[.!?](?:\s+|$)', text)
     if match:
       # Found a sentence boundary - split at the end of the sentence
@@ -199,7 +206,7 @@ class MiciOffroadAlerts(Scroller):
     self.alert_items: list[AlertItem] = []
 
     # Create empty state label
-    self._empty_label = UnifiedLabel(tr("no alerts"), 65, FontWeight.DISPLAY, rl.WHITE,
+    self._empty_label = UnifiedLabel(('目前無警示' if _TW else tr("no alerts")), (52 if _TW else 65), FontWeight.DISPLAY, rl.WHITE,
                                      alignment=rl.GuiTextAlignment.TEXT_ALIGN_CENTER,
                                      alignment_vertical=rl.GuiTextAlignmentVertical.TEXT_ALIGN_MIDDLE)
 
@@ -272,6 +279,8 @@ class MiciOffroadAlerts(Scroller):
             version_string = f"\nsunnypilot {version}, {date}\n"
 
         update_alert_data.text = f"Update available {version_string}. Click to update. Read the release notes at blog.comma.ai."
+        if _TW:
+          update_alert_data.text = f"有可用更新 {version_string}。點選以更新。版本說明請見 blog.comma.ai。"
         update_alert_data.visible = True
         active_count += 1
       else:
@@ -287,7 +296,8 @@ class MiciOffroadAlerts(Scroller):
       alert_json = self._pending_params[alert_data.key]
 
       if alert_json:
-        text = alert_json.get("text", "").replace("%1", alert_json.get("extra", ""))
+        template = alert_json.get("text", "")
+        text = (_TW_ALERTS.get(template, template) if _TW else template).replace("%1", alert_json.get("extra", ""))
 
       if text and not alert_data.visible:
         # Bump newly visible alerts to the top, severity sort keeps it at the top of its category

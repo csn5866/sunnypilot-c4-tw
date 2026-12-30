@@ -54,6 +54,10 @@ def manager_init() -> None:
   if not PC:
     run_migration(params)
 
+  # Keep an existing language choice when switching branches.
+  if not PC and params.get("LanguageSetting") is None:
+    params.put("LanguageSetting", "zh-CHT", block=True)
+
   # set unset params to their default value
   for k in params.all_keys():
     default_value = params.get_default_value(k)
